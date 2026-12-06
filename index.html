@@ -178,7 +178,7 @@
           <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
               <h2 class="text-xl font-extrabold text-slate-900 md:text-2xl">Ringkasan Keuangan Lembaga</h2>
-              <p class="text-sm text-slate-500">Data konsolidasi Juli – November 2026 (Terintegrasi dari APIK Al Huda)</p>
+              <p id="dashboard-current-date" class="text-sm text-slate-500"></p>
             </div>
             <div class="flex items-center gap-2">
               <span id="health-pill" class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-800">Status Kas: SAKIT</span>
@@ -902,7 +902,16 @@
       return { cair, target, sisa, pct };
     }
 
+    function formatTanggalTerkini() {
+      const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const now = new Date();
+      return `${hari[now.getDay()]}, ${now.getDate()} ${bulan[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
     function renderDashboard() {
+      const dateEl = document.getElementById('dashboard-current-date');
+      if (dateEl) dateEl.textContent = formatTanggalTerkini();
       const m = computeMetrics();
       document.getElementById('kpi-saldo').textContent = rp(m.saldoAkhir);
       document.getElementById('kpi-runway').textContent = `Daya tahan ~${m.runwayDays} hari (tanpa pemasukan baru)`;
