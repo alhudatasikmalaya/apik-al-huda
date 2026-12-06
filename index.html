@@ -2405,6 +2405,8 @@
           }
         }
         if (password && password.length < 4) { showToast('Password baru minimal 4 karakter.', true); return; }
+        const syncRes = await syncToAppsScript('update_user', { username, password, nama, role, status });
+        if (state.gasUrl && (!syncRes || !syncRes.ok)) return;
         target.nama = nama;
         target.role = role;
         target.status = status;
@@ -2416,7 +2418,6 @@
         }
         addLog('EDIT_USER', `${username} | Role: ${role} | Status: ${status}${password ? ' [Password Diubah]' : ''}`);
         persistLocalData();
-        await syncToAppsScript('update_user', { username, password, nama, role, status });
         closeUserModal();
         renderAudit();
         showToast(`Data user "${username}" berhasil diperbarui!`);
