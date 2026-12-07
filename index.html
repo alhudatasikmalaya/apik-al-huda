@@ -2480,25 +2480,25 @@
           return false;
         }
         if (Array.isArray(j.data.santri) && j.data.santri.length) {
-          state.data.santri = j.data.santri.map(x => ({ id: x.SANTRI_ID, nama: x.NAMA_SANTRI, kelas: x.KELAS, asal: x.ASAL, akad_spp: Number(x.AKAD_SPP||0), target_du: Number(x.TARGET_DU||0), status: x.STATUS }));
+          state.data.santri = j.data.santri.map(x => ({ id: x.SANTRI_ID, nama: x.NAMA_SANTRI, kelas: x.KELAS, asal: x.ASAL, akad_spp: Number(x.AKAD_SPP||0), akad_du: Number(x.AKAD_DU ?? x.TARGET_DU ?? 0), status: x.STATUS }));
         }
         if (Array.isArray(j.data.spp)) {
-          state.data.spp = j.data.spp.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, kelas: x.KELAS, nama: x.NAMA_SANTRI, untuk_bulan: x.UNTUK_BULAN, nominal: Number(x.NOMINAL||0), metode: x.METODE, input_oleh: x.INPUT_OLEH, bukti_url: x.BUKTI_URL || '' }));
+          state.data.spp = j.data.spp.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, kelas: x.KELAS, nama: x.NAMA_SANTRI, untuk_bulan: x.UNTUK_BULAN, nominal: Number(x.NOMINAL||0), metode: x.METODE, dicatat_oleh: x.DICATAT_OLEH || x.INPUT_OLEH || '', bukti_url: x.BUKTI_URL || '' }));
         }
         if (Array.isArray(j.data.du)) {
-          state.data.du = j.data.du.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, kelas: x.KELAS, nama: x.NAMA_SANTRI, keterangan: x.KETERANGAN, nominal: Number(x.NOMINAL||0), metode: x.METODE, input_oleh: x.INPUT_OLEH, bukti_url: x.BUKTI_URL || '' }));
+          state.data.du = j.data.du.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, kelas: x.KELAS, nama: x.NAMA_SANTRI, keterangan: x.KETERANGAN, nominal: Number(x.NOMINAL||0), dicatat_oleh: x.DICATAT_OLEH || x.INPUT_OLEH || '', bukti_url: x.BUKTI_URL || '' }));
         }
         if (Array.isArray(j.data.pemasukan_lain)) {
-          state.data.pemasukan_lain = j.data.pemasukan_lain.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, sumber: x.SUMBER_DANA, keterangan: x.KETERANGAN, nominal: Number(x.NOMINAL||0), input_oleh: x.INPUT_OLEH, bukti_url: x.BUKTI_URL || '' }));
+          state.data.pemasukan_lain = j.data.pemasukan_lain.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, sumber: x.SUMBER_DANA, keterangan: x.KETERANGAN, kantong_kas: x.KANTONG_KAS || '', nominal: Number(x.NOMINAL||0), dicatat_oleh: x.DICATAT_OLEH || x.INPUT_OLEH || '', bukti_url: x.BUKTI_URL || '' }));
         }
         if (Array.isArray(j.data.pengeluaran)) {
-          state.data.pengeluaran = j.data.pengeluaran.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, kantong_kas: x.KANTONG_KAS, jenis_biaya: x.JENIS_BIAYA, kategori: x.KATEGORI, uraian: x.URAIAN, nominal: Number(x.NOMINAL||0), input_oleh: x.INPUT_OLEH, bukti_url: x.BUKTI_URL || '' }));
+          state.data.pengeluaran = j.data.pengeluaran.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, kantong_kas: x.KANTONG_KAS, jenis_biaya: x.JENIS_BIAYA, kategori: x.KATEGORI, uraian: x.URAIAN, nominal: Number(x.NOMINAL||0), dicatat_oleh: x.DICATAT_OLEH || x.INPUT_OLEH || '', bukti_url: x.BUKTI_URL || '' }));
         }
         if (Array.isArray(j.data.saku_tabungan)) {
-          state.data.saku_tabungan = j.data.saku_tabungan.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, kelas: x.KELAS, nama: x.NAMA_SANTRI, jenis_simpanan: x.JENIS_SIMPANAN, arah: x.ARAH_TRANSAKSI, nominal: Number(x.NOMINAL||0), keterangan: x.KETERANGAN || '', metode: x.METODE || 'Tunai', input_oleh: x.INPUT_OLEH, bukti_url: x.BUKTI_URL || '' }));
+          state.data.saku_tabungan = j.data.saku_tabungan.map(x => ({ id: x.TX_ID, tanggal: x.TANGGAL, kelas: x.KELAS, nama: x.NAMA_SANTRI, jenis_simpanan: x.JENIS_SIMPANAN, arah: x.ARAH || x.ARAH_TRANSAKSI || '', nominal: Number(x.NOMINAL||0), metode: x.METODE || 'Tunai', keterangan: x.KETERANGAN || '', dicatat_oleh: x.DICATAT_OLEH || x.INPUT_OLEH || '', bukti_url: x.BUKTI_URL || '' }));
         }
         if (Array.isArray(j.data.piutang_lama)) {
-          state.data.piutang_lama = j.data.piutang_lama.map(x => ({ id: x.PIUTANG_ID, nama: x.NAMA, angkatan: x.ANGKATAN, kelompok: x.KELOMPOK, piutang_awal: Number(x.PIUTANG_AWAL||0), sudah_dibayar: Number(x.SUDAH_DIBAYAR||0), sisa: Number(x.SISA_PIUTANG||0) }));
+          state.data.piutang_lama = j.data.piutang_lama.map(x => ({ id: x.PIUTANG_ID, nama: x.NAMA, angkatan: x.ANGKATAN, kelompok: x.KELOMPOK, piutang_awal: Number(x.PIUTANG_AWAL||0), sudah_bayar: Number(x.SUDAH_BAYAR ?? x.SUDAH_DIBAYAR ?? 0), sisa_piutang: Number(x.SISA_PIUTANG||0), status: x.STATUS || '', bukti_url: x.BUKTI_TERAKHIR_URL || '' }));
         }
         if (Array.isArray(j.data.audit_log) && j.data.audit_log.length) {
           state.auditLog = j.data.audit_log.map(x => ({ waktu: x.WAKTU, user: `${x.USERNAME} (${x.ROLE})`, aksi: x.AKSI, detail: x.DETAIL })).reverse();
