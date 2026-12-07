@@ -4,251 +4,101 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>APIK Al Huda — Data Santri Aktif</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <style>
-    :root {
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --primary: #0f5132;
-      --primary-dark: #0a3622;
-      --accent: #d4af37;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --badge-ok-bg: #dcfce7;
-      --badge-ok-text: #166534;
-      --badge-due-bg: #fef3c7;
-      --badge-due-text: #92400e;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f4f7f5;
+      color: #0f172a;
     }
-
-    .container {
-      max-width: 1140px;
-      margin: 0 auto;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .header-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .title {
-      margin: 0;
-      font-size: 1.2rem;
-      color: var(--primary);
-    }
-
-    .subtitle {
-      margin: 4px 0 0;
-      font-size: 0.875rem;
-      color: var(--muted);
-    }
-
-    .config-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .config-grid input,
-    .toolbar input,
-    .toolbar select {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      background: #fff;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-sync {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-sync:hover {
-      background: var(--primary-dark);
-    }
-
-    .btn-sync:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .toolbar .search-box {
-      flex: 1 1 220px;
-    }
-
-    .toolbar .filter-box {
-      flex: 0 1 180px;
-    }
-
-    .status-line {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    th, td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    th {
-      background: #f9fafb;
-      font-weight: 700;
-      color: #374151;
-    }
-
-    td.num, th.num {
-      text-align: right;
+    .num {
       font-variant-numeric: tabular-nums;
     }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .badge-lunas {
-      background: var(--badge-ok-bg);
-      color: var(--badge-ok-text);
-    }
-
-    .badge-sisa {
-      background: var(--badge-due-bg);
-      color: var(--badge-due-text);
-    }
-
-    .btn-cetak {
-      background: #eef2ff;
-      color: #1e3a8a;
-      border: 1px solid #c7d2fe;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-cetak:hover {
-      background: #e0e7ff;
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <!-- Pengaturan Koneksi & Tombol Sinkronkan Data -->
-    <div class="card">
-      <div class="header-bar">
+<body class="min-h-screen antialiased p-4 md:p-8">
+  <div class="mx-auto max-w-6xl space-y-5">
+    <!-- HEADER & KONEKSI SINKRONISASI -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
-          <h1 class="title">Santri Aktif — APIK Al Huda</h1>
-          <p class="subtitle">Rekap Akad SPP, SPP Masuk, Akad DU, DU Masuk, dan Sisa DU</p>
+          <h1 class="text-xl font-extrabold text-emerald-950 md:text-2xl">APIK Al Huda — Santri Aktif</h1>
+          <p class="mt-0.5 text-xs text-slate-500 md:text-sm">
+            Rekap Akad SPP, SPP Masuk, Akad DU, DU Masuk, dan Sisa DU (TA <span id="ta-label" class="font-semibold text-emerald-800">2026/2027</span>)
+          </p>
         </div>
-        <button id="btnSinkron" class="btn btn-sync" type="button">
-          Sinkronkan Data
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-export-pdf" type="button" class="no-print rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-bold text-rose-800 hover:bg-rose-100">
+            Unduh PDF Santri
+          </button>
+          <button id="btn-sinkron" type="button" class="no-print rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800">
+            Sinkronkan Data
+          </button>
+        </div>
       </div>
 
-      <div class="config-grid">
-        <input id="apiUrlInput" type="url" placeholder="URL Web App Google Apps Script" />
-        <input id="userInput" type="text" placeholder="Username" />
-        <input id="passInput" type="password" placeholder="Password" />
+      <div class="no-print mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <input id="api-url-input" type="url" placeholder="URL Web App Google Apps Script (/exec)" class="rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none" />
+        <input id="username-input" type="text" placeholder="Username" class="rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none" />
+        <input id="password-input" type="password" placeholder="Password" class="rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none" />
       </div>
-      <div id="statusText" class="status-line">
-        Siap disinkronkan. Masukkan URL Web App & akun lalu klik Sinkronkan Data.
+
+      <div id="status-bar" class="mt-3 rounded-xl bg-slate-50 px-3.5 py-2 text-xs text-slate-600">
+        Siap disinkronkan. Masukkan Username &amp; Password lalu klik <strong>Sinkronkan Data</strong>.
       </div>
     </div>
 
-    <!-- Tabel Santri Aktif -->
-    <div class="card">
-      <div class="toolbar">
-        <div class="search-box">
-          <input id="cariInput" type="search" placeholder="Cari nama santri..." />
-        </div>
-        <div class="filter-box">
-          <select id="kelasFilter">
-            <option value="">Semua Kelas</option>
-          </select>
-        </div>
+    <!-- RINGKASAN DU -->
+    <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Akad DU</div>
+        <div id="sum-akad-du" class="num mt-1 text-xl font-extrabold text-slate-900">Rp 0</div>
+      </div>
+      <div class="rounded-2xl border border-teal-200 bg-teal-50/60 p-4 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-teal-800">Total DU Masuk</div>
+        <div id="sum-du-masuk" class="num mt-1 text-xl font-extrabold text-teal-950">Rp 0</div>
+      </div>
+      <div class="rounded-2xl border border-rose-200 bg-rose-50/60 p-4 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-rose-800">Total Sisa DU</div>
+        <div id="sum-sisa-du" class="num mt-1 text-xl font-extrabold text-rose-900">Rp 0</div>
+      </div>
+    </div>
+
+    <!-- FILTER & TABEL SANTRI AKTIF -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="no-print mb-4 flex flex-col gap-3 sm:flex-row">
+        <input id="search-santri" type="search" placeholder="Cari nama santri atau asal..." class="flex-1 rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none" />
+        <select id="filter-kelas" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 sm:w-48">
+          <option value="ALL">Semua Kelas</option>
+        </select>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
             <tr>
-              <th>NO</th>
-              <th>NAMA SANTRI</th>
-              <th>KELAS</th>
-              <th class="num">AKAD SPP/BLN</th>
-              <th class="num">SPP MASUK</th>
-              <th class="num">AKAD DU</th>
-              <th class="num">DU MASUK</th>
-              <th class="num">SISA DU</th>
-              <th>AKSI</th>
+              <th class="px-3 py-3 text-center">No</th>
+              <th class="px-3 py-3">Nama Santri</th>
+              <th class="px-3 py-3">Kelas</th>
+              <th class="px-3 py-3 text-right">Akad SPP/Bln</th>
+              <th class="px-3 py-3 text-right">SPP Masuk</th>
+              <th class="px-3 py-3 text-right">Akad DU</th>
+              <th class="px-3 py-3 text-right">DU Masuk</th>
+              <th class="px-3 py-3 text-right">Sisa DU</th>
+              <th class="px-3 py-3 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody id="tbodySantri">
+          <tbody id="tbody-santri" class="divide-y divide-slate-100">
             <tr>
-              <td colspan="9">Belum ada data. Klik <strong>Sinkronkan Data</strong> untuk memuat dari spreadsheet.</td>
+              <td colspan="9" class="px-4 py-6 text-center text-slate-500">
+                Belum ada data. Klik <strong>Sinkronkan Data</strong> untuk memuat dari spreadsheet.
+              </td>
             </tr>
           </tbody>
         </table>
@@ -256,24 +106,52 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'apik_al_huda_config_v1';
+  <!-- MODAL DETAIL / CETAK TAGIHAN SANTRI -->
+  <div id="bill-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 id="bill-title" class="text-base font-extrabold text-slate-900">Kartu Tagihan Santri</h2>
+          <p id="bill-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="btn-close-bill" type="button" class="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">Tutup</button>
+      </div>
+      <div id="bill-body" class="mt-4 space-y-3 text-xs text-slate-700"></div>
+      <div class="no-print mt-5 flex justify-end gap-2">
+        <button id="btn-print-bill" type="button" class="rounded-xl bg-emerald-900 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800">Cetak Tagihan</button>
+      </div>
+    </div>
+  </div>
 
-    const state = {
+  <script>
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbynYDA69zrYwbZT82ZAl3WH7lTykIDHfz0vAax2j5rfnYThKo85yabCkW3tspnxne99AA/exec';
+    const CONFIG_STORAGE_KEY = 'apik_al_huda_sync_cfg_v2';
+
+    const appState = {
       santri: [],
       spp: [],
       du: []
     };
 
-    const el = {
-      btnSinkron: document.getElementById('btnSinkron'),
-      apiUrlInput: document.getElementById('apiUrlInput'),
-      userInput: document.getElementById('userInput'),
-      passInput: document.getElementById('passInput'),
-      statusText: document.getElementById('statusText'),
-      cariInput: document.getElementById('cariInput'),
-      kelasFilter: document.getElementById('kelasFilter'),
-      tbodySantri: document.getElementById('tbodySantri')
+    const dom = {
+      btnSinkron: document.getElementById('btn-sinkron'),
+      btnExportPdf: document.getElementById('btn-export-pdf'),
+      apiUrlInput: document.getElementById('api-url-input'),
+      usernameInput: document.getElementById('username-input'),
+      passwordInput: document.getElementById('password-input'),
+      statusBar: document.getElementById('status-bar'),
+      searchSantri: document.getElementById('search-santri'),
+      filterKelas: document.getElementById('filter-kelas'),
+      tbodySantri: document.getElementById('tbody-santri'),
+      sumAkadDu: document.getElementById('sum-akad-du'),
+      sumDuMasuk: document.getElementById('sum-du-masuk'),
+      sumSisaDu: document.getElementById('sum-sisa-du'),
+      billModal: document.getElementById('bill-modal'),
+      billTitle: document.getElementById('bill-title'),
+      billSubtitle: document.getElementById('bill-subtitle'),
+      billBody: document.getElementById('bill-body'),
+      btnCloseBill: document.getElementById('btn-close-bill'),
+      btnPrintBill: document.getElementById('btn-print-bill')
     };
 
     function parseNominal(val) {
@@ -281,231 +159,381 @@
         return Number.isFinite(val) ? Math.round(val) : 0;
       }
       if (val === null || val === undefined || val === '') return 0;
-      const digits = String(val).replace(/[^0-9-]/g, '');
+      const str = String(val).trim();
+      if (!str) return 0;
+      const digits = str.replace(/[^0-9-]/g, '');
       if (!digits || digits === '-') return 0;
-      const num = Number(digits);
-      return Number.isFinite(num) ? Math.round(num) : 0;
+      const parsed = Number(digits);
+      return Number.isFinite(parsed) ? Math.round(parsed) : 0;
     }
 
     function formatRp(num) {
-      return 'Rp ' + parseNominal(num).toLocaleString('id-ID');
-    }
-
-    function getAkadSpp(row) {
-      return parseNominal(
-        row.AKAD_SPP ?? row.akad_spp ?? row['AKAD SPP/BLN'] ?? 0
-      );
-    }
-
-    function getAkadDu(row) {
-      return parseNominal(
-        row.AKAD_DU ?? row.akad_du ?? row['AKAD DU'] ?? 0
-      );
-    }
-
-    function buildTotalMap(rows = []) {
-      const byId = new Map();
-      const byName = new Map();
-
-      (Array.isArray(rows) ? rows : []).forEach(item => {
-        if (!item) return;
-        const idKey = String(item.SANTRI_ID || item.santri_id || '').trim().toLowerCase();
-        const nameKey = String(item.NAMA_SANTRI || item.NAMA || item.nama || '').trim().toLowerCase();
-        const nominal = parseNominal(item.NOMINAL ?? item.nominal ?? item.JUMLAH ?? item.jumlah ?? 0);
-
-        if (idKey) byId.set(idKey, (byId.get(idKey) || 0) + nominal);
-        if (nameKey) byName.set(nameKey, (byName.get(nameKey) || 0) + nominal);
-      });
-
-      return { byId, byName };
-    }
-
-    function lookupNominal(mapObj, santriId, namaSantri) {
-      const idKey = String(santriId || '').trim().toLowerCase();
-      const nameKey = String(namaSantri || '').trim().toLowerCase();
-      if (idKey && mapObj.byId.has(idKey)) return mapObj.byId.get(idKey) || 0;
-      if (nameKey && mapObj.byName.has(nameKey)) return mapObj.byName.get(nameKey) || 0;
-      return 0;
-    }
-
-    function populateKelasFilter(santriList) {
-      const prev = el.kelasFilter.value;
-      const kelasSet = new Set();
-      (santriList || []).forEach(s => {
-        const k = String(s.KELAS || s.kelas || '').trim();
-        if (k) kelasSet.add(k);
-      });
-
-      const sorted = Array.from(kelasSet).sort((a, b) => a.localeCompare(b, 'id'));
-      el.kelasFilter.innerHTML = '<option value="">Semua Kelas</option>' +
-        sorted.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
-
-      if (sorted.includes(prev)) {
-        el.kelasFilter.value = prev;
-      }
+      const n = parseNominal(num);
+      return (n < 0 ? '-Rp ' : 'Rp ') + Math.abs(n).toLocaleString('id-ID');
     }
 
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    function renderTabel() {
-      const keyword = String(el.cariInput.value || '').trim().toLowerCase();
-      const selectedKelas = String(el.kelasFilter.value || '').trim().toLowerCase();
+    function getAkadSpp(row) {
+      if (!row) return 0;
+      return parseNominal(
+        row.AKAD_SPP ?? row.akad_spp ?? row['AKAD SPP/BLN'] ?? row.akad_spp_bln ?? 0
+      );
+    }
 
-      const sppMap = buildTotalMap(state.spp);
-      const duMap = buildTotalMap(state.du);
+    function getAkadDu(row) {
+      if (!row) return 0;
+      return parseNominal(
+        row.AKAD_DU ?? row.akad_du ?? row['AKAD DU'] ?? row.target_du ?? row.TARGET_DU ?? 0
+      );
+    }
 
-      const list = (state.santri || []).filter(s => {
-        const status = String(s.STATUS || s.status || 'Aktif').trim().toLowerCase();
-        if (status === 'nonaktif' || status === 'keluar' || status === 'alumni') return false;
+    function normalizeSantriList(rawList = []) {
+      return (Array.isArray(rawList) ? rawList : [])
+        .map(row => {
+          const id = String(row.SANTRI_ID || row.santri_id || row.id || '').trim();
+          const nama = String(row.NAMA_SANTRI || row.nama_santri || row.nama || '').trim();
+          const kelas = String(row.KELAS || row.kelas || '').trim();
+          const asal = String(row.ASAL || row.asal || '').trim();
+          const status = String(row.STATUS || row.status || 'Aktif').trim();
+          const akadSpp = getAkadSpp(row);
+          const akadDu = getAkadDu(row);
+          return {
+            id,
+            nama,
+            kelas,
+            asal,
+            status,
+            akad_spp: akadSpp,
+            akad_du: akadDu
+          };
+        })
+        .filter(s => s.nama);
+    }
 
-        const nama = String(s.NAMA_SANTRI || s.nama || '').trim();
-        const kelas = String(s.KELAS || s.kelas || '').trim();
+    function normalizeTxList(rawList = [], defaultKet = '') {
+      return (Array.isArray(rawList) ? rawList : [])
+        .map(row => ({
+          id: String(row.TX_ID || row.tx_id || row.id || '').trim(),
+          tanggal: String(row.TANGGAL || row.tanggal || '').trim(),
+          santri_id: String(row.SANTRI_ID || row.santri_id || '').trim(),
+          nama: String(row.NAMA_SANTRI || row.nama_santri || row.nama || '').trim(),
+          kelas: String(row.KELAS || row.kelas || '').trim(),
+          untuk_bulan: String(row.UNTUK_BULAN || row.untuk_bulan || '').trim(),
+          keterangan: String(row.KETERANGAN || row.keterangan || defaultKet).trim(),
+          nominal: parseNominal(row.NOMINAL ?? row.nominal ?? row.JUMLAH ?? row.jumlah ?? 0),
+          dicatat_oleh: String(row.DICATAT_OLEH || row.INPUT_OLEH || row.dicatat_oleh || '').trim()
+        }))
+        .filter(x => x.nama || x.santri_id);
+    }
 
-        if (selectedKelas && kelas.toLowerCase() !== selectedKelas) return false;
-        if (keyword && !nama.toLowerCase().includes(keyword) && !kelas.toLowerCase().includes(keyword)) {
-          return false;
-        }
-        return true;
+    function buildPaymentLookup(txList = []) {
+      const byId = new Map();
+      const byName = new Map();
+
+      (Array.isArray(txList) ? txList : []).forEach(tx => {
+        const idKey = String(tx.santri_id || '').trim().toLowerCase();
+        const nameKey = String(tx.nama || '').trim().toLowerCase();
+        const amt = parseNominal(tx.nominal);
+
+        if (idKey) byId.set(idKey, (byId.get(idKey) || 0) + amt);
+        if (nameKey) byName.set(nameKey, (byName.get(nameKey) || 0) + amt);
       });
 
-      if (!list.length) {
-        el.tbodySantri.innerHTML = '<tr><td colspan="9">Tidak ada data santri aktif yang sesuai filter.</td></tr>';
+      return { byId, byName };
+    }
+
+    function getPaidAmount(lookup, santri) {
+      const idKey = String(santri.id || '').trim().toLowerCase();
+      const nameKey = String(santri.nama || '').trim().toLowerCase();
+      if (idKey && lookup.byId.has(idKey)) return lookup.byId.get(idKey) || 0;
+      if (nameKey && lookup.byName.has(nameKey)) return lookup.byName.get(nameKey) || 0;
+      return 0;
+    }
+
+    function computeSantriSummaryRow(santri, sppLookup, duLookup) {
+      const akadSpp = getAkadSpp(santri);
+      const sppMasuk = getPaidAmount(sppLookup, santri);
+      const akadDu = getAkadDu(santri);
+      const duMasuk = getPaidAmount(duLookup, santri);
+      const sisaDu = Math.max(0, akadDu - duMasuk);
+      return {
+        ...santri,
+        akad_spp: akadSpp,
+        spp_masuk: sppMasuk,
+        akad_du: akadDu,
+        du_masuk: duMasuk,
+        sisa_du: sisaDu,
+        lunas_du: sisaDu === 0
+      };
+    }
+
+    function getFilteredSummaryRows() {
+      const q = String(dom.searchSantri.value || '').trim().toLowerCase();
+      const kls = String(dom.filterKelas.value || 'ALL');
+      const sppLookup = buildPaymentLookup(appState.spp);
+      const duLookup = buildPaymentLookup(appState.du);
+
+      return appState.santri
+        .filter(s => {
+          const st = String(s.status || 'Aktif').trim().toLowerCase();
+          if (st === 'nonaktif' || st === 'keluar' || st === 'alumni') return false;
+          if (kls !== 'ALL' && s.kelas !== kls) return false;
+          if (q) {
+            const hay = `${s.nama} ${s.kelas} ${s.asal}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .map(s => computeSantriSummaryRow(s, sppLookup, duLookup));
+    }
+
+    function updateKelasOptions() {
+      const prev = dom.filterKelas.value || 'ALL';
+      const set = new Set();
+      appState.santri.forEach(s => {
+        if (s.kelas) set.add(s.kelas);
+      });
+      const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
+      dom.filterKelas.innerHTML = '<option value="ALL">Semua Kelas</option>' +
+        sorted.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+      if (sorted.includes(prev)) dom.filterKelas.value = prev;
+    }
+
+    function renderDuCards(rows) {
+      let totAkad = 0;
+      let totMasuk = 0;
+      let totSisa = 0;
+
+      rows.forEach(r => {
+        totAkad += r.akad_du;
+        totMasuk += r.du_masuk;
+        totSisa += r.sisa_du;
+      });
+
+      dom.sumAkadDu.textContent = formatRp(totAkad);
+      dom.sumDuMasuk.textContent = formatRp(totMasuk);
+      dom.sumSisaDu.textContent = formatRp(totSisa);
+    }
+
+    function renderTable() {
+      const rows = getFilteredSummaryRows();
+      renderDuCards(rows);
+
+      if (!rows.length) {
+        dom.tbodySantri.innerHTML = `
+          <tr>
+            <td colspan="9" class="px-4 py-6 text-center text-slate-500">
+              ${appState.santri.length ? 'Tidak ada data santri yang cocok dengan filter.' : 'Belum ada data. Klik <strong>Sinkronkan Data</strong>.'}
+            </td>
+          </tr>`;
         return;
       }
 
-      el.tbodySantri.innerHTML = list.map((s, idx) => {
-        const santriId = String(s.SANTRI_ID || s.santri_id || '').trim();
-        const nama = String(s.NAMA_SANTRI || s.nama || '-').trim();
-        const kelas = String(s.KELAS || s.kelas || '-').trim();
-
-        const akadSpp = getAkadSpp(s);
-        const sppMasuk = lookupNominal(sppMap, santriId, nama);
-
-        const akadDu = getAkadDu(s);
-        const duMasuk = lookupNominal(duMap, santriId, nama);
-        const sisaDu = Math.max(0, akadDu - duMasuk);
-
-        const sisaBadge = sisaDu === 0
-          ? '<span class="badge badge-lunas">Lunas</span>'
-          : `<span class="badge badge-sisa">${formatRp(sisaDu)}</span>`;
+      dom.tbodySantri.innerHTML = rows.map((r, i) => {
+        const sisaBadge = r.lunas_du
+          ? '<span class="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">Lunas</span>'
+          : `<span class="num font-bold text-rose-700">${formatRp(r.sisa_du)}</span>`;
 
         return `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><strong>${escapeHtml(nama)}</strong></td>
-            <td>${escapeHtml(kelas)}</td>
-            <td class="num">${formatRp(akadSpp)}</td>
-            <td class="num">${formatRp(sppMasuk)}</td>
-            <td class="num">${formatRp(akadDu)}</td>
-            <td class="num">${formatRp(duMasuk)}</td>
-            <td class="num">${sisaBadge}</td>
-            <td>
-              <button
-                type="button"
-                class="btn-cetak"
-                data-nama="${escapeHtml(nama)}"
-                data-kelas="${escapeHtml(kelas)}"
-                data-akad-spp="${akadSpp}"
-                data-spp-masuk="${sppMasuk}"
-                data-akad-du="${akadDu}"
-                data-du-masuk="${duMasuk}"
-                data-sisa-du="${sisaDu}"
-              >
-                Cetak Tagihan
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2.5 text-center text-slate-500">${i + 1}</td>
+            <td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(r.nama)}</td>
+            <td class="px-3 py-2.5 text-slate-600">${escapeHtml(r.kelas || '-')}</td>
+            <td class="num px-3 py-2.5 text-right text-slate-700">${formatRp(r.akad_spp)}</td>
+            <td class="num px-3 py-2.5 text-right font-semibold text-emerald-800">${formatRp(r.spp_masuk)}</td>
+            <td class="num px-3 py-2.5 text-right font-semibold text-slate-900">${formatRp(r.akad_du)}</td>
+            <td class="num px-3 py-2.5 text-right font-semibold text-teal-800">${formatRp(r.du_masuk)}</td>
+            <td class="num px-3 py-2.5 text-right">${sisaBadge}</td>
+            <td class="px-3 py-2.5 text-center">
+              <button type="button" data-nama="${escapeHtml(r.nama)}" class="btn-tagihan rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100">
+                Tagihan
               </button>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join('');
     }
 
-    function loadSavedConfig() {
+    function openTagihanModal(namaSantri) {
+      const rows = getFilteredSummaryRows();
+      const s = rows.find(x => x.nama === namaSantri) || computeSantriSummaryRow(
+        appState.santri.find(x => x.nama === namaSantri) || { nama: namaSantri },
+        buildPaymentLookup(appState.spp),
+        buildPaymentLookup(appState.du)
+      );
+
+      dom.billTitle.textContent = `Rincian Tagihan — ${s.nama}`;
+      dom.billSubtitle.textContent = `Kelas: ${s.kelas || '-'} • Asal: ${s.asal || '-'}`;
+      dom.billBody.innerHTML = `
+        <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3.5">
+          <div><span class="text-slate-500">Akad SPP / Bulan:</span><div class="num font-bold text-slate-900">${formatRp(s.akad_spp)}</div></div>
+          <div><span class="text-slate-500">Total SPP Masuk:</span><div class="num font-bold text-emerald-800">${formatRp(s.spp_masuk)}</div></div>
+          <div><span class="text-slate-500">Akad Daftar Ulang (DU):</span><div class="num font-bold text-slate-900">${formatRp(s.akad_du)}</div></div>
+          <div><span class="text-slate-500">Total DU Masuk:</span><div class="num font-bold text-teal-800">${formatRp(s.du_masuk)}</div></div>
+        </div>
+        <div class="rounded-xl border ${s.lunas_du ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'} p-3.5">
+          <div class="text-[11px] font-bold uppercase ${s.lunas_du ? 'text-emerald-800' : 'text-rose-800'}">Sisa Daftar Ulang (DU)</div>
+          <div class="num mt-0.5 text-xl font-extrabold ${s.lunas_du ? 'text-emerald-950' : 'text-rose-900'}">
+            ${s.lunas_du ? 'LUNAS (Rp 0)' : formatRp(s.sisa_du)}
+          </div>
+        </div>`;
+
+      dom.billModal.classList.remove('hidden');
+      dom.billModal.classList.add('flex');
+    }
+
+    function exportSantriPdf() {
+      const rows = getFilteredSummaryRows();
+      if (!rows.length) {
+        dom.statusBar.textContent = 'Tidak ada data santri untuk diekspor ke PDF.';
+        return;
+      }
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const totAkadSpp = rows.reduce((a, b) => a + b.akad_spp, 0);
+      const totSppMasuk = rows.reduce((a, b) => a + b.spp_masuk, 0);
+      const totAkadDu = rows.reduce((a, b) => a + b.akad_du, 0);
+      const totDuMasuk = rows.reduce((a, b) => a + b.du_masuk, 0);
+      const totSisaDu = rows.reduce((a, b) => a + b.sisa_du, 0);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(13);
+      doc.text('REKAP DATA SANTRI AKTIF — APIK AL HUDA', 14, 15);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text(`Dicetak: ${new Date().toLocaleDateString('id-ID')} • Jumlah: ${rows.length} Santri`, 14, 21);
+
+      doc.autoTable({
+        startY: 25,
+        head: [['No', 'Nama Santri', 'Kelas', 'Akad SPP/Bln', 'SPP Masuk', 'Akad DU', 'DU Masuk', 'Sisa DU']],
+        body: rows.map((r, i) => [
+          i + 1,
+          r.nama,
+          r.kelas || '-',
+          formatRp(r.akad_spp),
+          formatRp(r.spp_masuk),
+          formatRp(r.akad_du),
+          formatRp(r.du_masuk),
+          r.lunas_du ? 'Lunas' : formatRp(r.sisa_du)
+        ]),
+        foot: [[
+          '',
+          `TOTAL (${rows.length} Santri)`,
+          '',
+          formatRp(totAkadSpp),
+          formatRp(totSppMasuk),
+          formatRp(totAkadDu),
+          formatRp(totDuMasuk),
+          formatRp(totSisaDu)
+        ]],
+        styles: { fontSize: 8, cellPadding: 2 },
+        headStyles: { fillColor: [6, 78, 59] },
+        footStyles: { fillColor: [15, 23, 42], fontStyle: 'bold' }
+      });
+
+      doc.save('Rekap_Santri_Akad_DU_APIK_Al_Huda.pdf');
+    }
+
+    function loadConfig() {
+      const defaultUrl = String(DEFAULT_API_URL || '').trim();
+      if (defaultUrl) {
+        dom.apiUrlInput.value = defaultUrl;
+      }
+
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
         if (!raw) return;
         const cfg = JSON.parse(raw);
-        if (cfg.apiUrl) el.apiUrlInput.value = cfg.apiUrl;
-        if (cfg.username) el.userInput.value = cfg.username;
+        if (!defaultUrl && cfg.apiUrl) {
+          dom.apiUrlInput.value = cfg.apiUrl;
+        }
+        if (cfg.username) {
+          dom.usernameInput.value = cfg.username;
+        }
       } catch (_) {}
     }
 
     function saveConfig(apiUrl, username) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ apiUrl, username }));
+        localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify({ apiUrl, username }));
       } catch (_) {}
     }
 
-    async function handleSinkronkan() {
-      const apiUrl = String(el.apiUrlInput.value || '').trim();
-      const username = String(el.userInput.value || '').trim();
-      const password = String(el.passInput.value || '');
+    async function sinkronkanData() {
+      const apiUrl = String(dom.apiUrlInput.value || DEFAULT_API_URL || '').trim();
+      const username = String(dom.usernameInput.value || '').trim();
+      const password = String(dom.passwordInput.value || '');
 
       if (!apiUrl || !username || !password) {
-        el.statusText.textContent = 'Isi URL Web App, Username, dan Password terlebih dahulu.';
+        dom.statusBar.innerHTML = '<span class="font-semibold text-rose-700">Lengkapi URL Web App, Username, dan Password terlebih dahulu.</span>';
         return;
       }
 
       saveConfig(apiUrl, username);
-      el.btnSinkron.disabled = true;
-      el.btnSinkron.textContent = 'Menyinkronkan...';
-      el.statusText.textContent = 'Mengambil data terbaru dari Google Sheets...';
+      dom.btnSinkron.disabled = true;
+      dom.btnSinkron.textContent = 'Menyinkronkan...';
+      dom.statusBar.textContent = 'Mengambil data terbaru dari Google Sheets...';
 
       try {
-        const endpoint = new URL(apiUrl);
-        endpoint.searchParams.set('action', 'bootstrap');
-        endpoint.searchParams.set('username', username);
-        endpoint.searchParams.set('password', password);
-        endpoint.searchParams.set('_ts', String(Date.now()));
+        const url = new URL(apiUrl);
+        url.searchParams.set('action', 'bootstrap');
+        url.searchParams.set('username', username);
+        url.searchParams.set('password', password);
+        url.searchParams.set('_ts', String(Date.now()));
 
-        const res = await fetch(endpoint.toString(), { method: 'GET', cache: 'no-store' });
-        const json = await res.json();
+        const resp = await fetch(url.toString(), { method: 'GET', cache: 'no-store' });
+        const json = await resp.json();
 
         if (!json || !json.ok || !json.data) {
-          throw new Error((json && json.error) || 'Respons server tidak valid.');
+          throw new Error((json && json.error) || 'Gagal memuat data dari backend.');
         }
 
-        state.santri = Array.isArray(json.data.santri) ? json.data.santri : [];
-        state.spp = Array.isArray(json.data.spp) ? json.data.spp : [];
-        state.du = Array.isArray(json.data.du) ? json.data.du : [];
+        appState.santri = normalizeSantriList(json.data.santri);
+        appState.spp = normalizeTxList(json.data.spp);
+        appState.du = normalizeTxList(json.data.du, 'Daftar Ulang');
 
-        populateKelasFilter(state.santri);
-        renderTabel();
+        updateKelasOptions();
+        renderTable();
 
-        const jam = new Date().toLocaleTimeString('id-ID');
-        el.statusText.textContent = `Sinkronisasi berhasil (${state.santri.length} baris santri) pukul ${jam}.`;
+        const waktu = new Date().toLocaleTimeString('id-ID');
+        dom.statusBar.innerHTML = `<span class="font-semibold text-emerald-800">Sinkronisasi berhasil</span> (${appState.santri.length} santri, ${appState.du.length} transaksi DU) pukul ${waktu}.`;
       } catch (err) {
-        el.statusText.textContent = 'Gagal sinkronisasi: ' + err.message;
+        dom.statusBar.innerHTML = `<span class="font-semibold text-rose-700">Gagal sinkronisasi:</span> ${escapeHtml(err.message)}`;
       } finally {
-        el.btnSinkron.disabled = false;
-        el.btnSinkron.textContent = 'Sinkronkan Data';
+        dom.btnSinkron.disabled = false;
+        dom.btnSinkron.textContent = 'Sinkronkan Data';
       }
     }
 
-    el.btnSinkron.addEventListener('click', handleSinkronkan);
-    el.cariInput.addEventListener('input', renderTabel);
-    el.kelasFilter.addEventListener('change', renderTabel);
+    dom.btnSinkron.addEventListener('click', sinkronkanData);
+    dom.btnExportPdf.addEventListener('click', exportSantriPdf);
+    dom.searchSantri.addEventListener('input', renderTable);
+    dom.filterKelas.addEventListener('change', renderTable);
 
-    el.tbodySantri.addEventListener('click', event => {
-      const btn = event.target.closest('.btn-cetak');
+    dom.tbodySantri.addEventListener('click', event => {
+      const btn = event.target.closest('.btn-tagihan');
       if (!btn) return;
-      const d = btn.dataset;
-      alert(
-        `Tagihan: ${d.nama} (${d.kelas})\n` +
-        `Akad SPP/Bln: ${formatRp(d.akadSpp)}\n` +
-        `SPP Masuk: ${formatRp(d.sppMasuk)}\n` +
-        `Akad DU: ${formatRp(d.akadDu)}\n` +
-        `DU Masuk: ${formatRp(d.duMasuk)}\n` +
-        `Sisa DU: ${Number(d.sisaDu) === 0 ? 'Lunas' : formatRp(d.sisaDu)}`
-      );
+      openTagihanModal(btn.dataset.nama);
     });
 
-    loadSavedConfig();
+    dom.btnCloseBill.addEventListener('click', () => {
+      dom.billModal.classList.add('hidden');
+      dom.billModal.classList.remove('flex');
+    });
+
+    dom.btnPrintBill.addEventListener('click', () => window.print());
+
+    loadConfig();
   </script>
 </body>
 </html>
