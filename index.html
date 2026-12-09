@@ -729,6 +729,30 @@
             </select>
           </div>
         </div>
+        <div id="um-readonly-perms-wrap" class="hidden rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-950">Menu yang Bisa Dilihat (Custom Read-Only)</span>
+            <div class="flex gap-1.5">
+              <button type="button" id="btn-preset-ro-full" class="rounded-lg border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-bold text-amber-900 hover:bg-amber-100">Kepala Unit (3 Menu)</button>
+              <button type="button" id="btn-preset-ro-ringkas" class="rounded-lg border border-emerald-300 bg-white px-2 py-0.5 text-[10px] font-bold text-emerald-900 hover:bg-emerald-100">Ringkasan &amp; Santri (2 Menu)</button>
+            </div>
+          </div>
+          <div class="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <label class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="um-perm-dashboard" value="DASHBOARD" checked class="h-4 w-4 rounded border-slate-300 text-emerald-700">
+              <span>Ringkasan</span>
+            </label>
+            <label class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="um-perm-riwayat" value="RIWAYAT" checked class="h-4 w-4 rounded border-slate-300 text-emerald-700">
+              <span>Riwayat Kas</span>
+            </label>
+            <label class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="um-perm-santri" value="SANTRI" checked class="h-4 w-4 rounded border-slate-300 text-emerald-700">
+              <span>Santri &amp; Piutang</span>
+            </label>
+          </div>
+          <p class="mt-2 text-[11px] text-amber-800">Pilih menu apa saja yang tampil saat akun Read-Only ini login (minimal 1 menu).</p>
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="btn-cancel-user-modal" class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
           <button type="submit" class="rounded-xl bg-emerald-900 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-800">Simpan User</button>
@@ -1807,6 +1831,25 @@
       }
     }
 
+    function parseAllowedTabs(user) {
+      if (!user) return ['dashboard'];
+      if (user.role === 'YAYASAN') return ['dashboard', 'input', 'riwayat', 'santri', 'pengaturan'];
+      if (user.role === 'BENDAHARA') return ['dashboard', 'input', 'riwayat', 'santri'];
+      const ha = String(user.hakAkses || '').trim().toUpperCase();
+      if (ha.startsWith('READ_ONLY:')) {
+        const raw = ha.slice('READ_ONLY:'.length).split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+        const valid = raw.filter(t => ['dashboard', 'riwayat', 'santri'].includes(t));
+        if (valid.length) return valid;
+      }
+      return ['dashboard', 'riwayat', 'santri'];
+    }
+
+    function formatReadOnlyMenus(user) {
+      if (!user || user.role !== 'KEPALA_UNIT') return '';
+      const mapLabel = { dashboard: 'Ringkasan', riwayat: 'Riwayat Kas', santri: 'Santri & Piutang' };
+      return parseAllowedTabs(user).map(t => mapLabel[t] || t).join(' • ');
+    }
+
     function renderUsersTable() {
       const tbody = document.getElementById('tbody-users');
       if (!tbody) return;
@@ -1817,11 +1860,12 @@
       };
       tbody.innerHTML = state.users.map(u => {
         const aktif = String(u.status || 'Aktif').toLowerCase() === 'aktif';
+        const roMenus = u.role === 'KEPALA_UNIT' ? `<div class="mt-1 text-[10px] text-amber-800 font-medium">${esc(formatReadOnlyMenus(u))}</div>` : '';
         return `
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2.5 font-semibold text-slate-800">${esc(u.nama)}</td>
             <td class="px-3 py-2.5 font-mono text-slate-600">${esc(u.username)}</td>
-            <td class="px-3 py-2.5"><span class="rounded-md px-2 py-0.5 text-[10px] font-bold ${roleBadge[u.role] || 'bg-slate-100 text-slate-700'}">${esc(ROLE_LABELS[u.role] || u.role)}</span></td>
+            <td class="px-3 py-2.5"><span class="rounded-md px-2 py-0.5 text-[10px] font-bold ${roleBadge[u.role] || 'bg-slate-100 text-slate-700'}">${esc(ROLE_LABELS[u.role] || u.role)}</span>${roMenus}</td>
             <td class="px-3 py-2.5 text-center"><span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold ${aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${aktif ? 'Aktif' : 'Nonaktif'}</span></td>
             <td class="px-3 py-2.5 text-center">
               <button type="button" data-edit-user="${esc(u.username)}" class="edit-user-btn rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">Edit / Password</button>
@@ -1859,8 +1903,11 @@
     }
 
     function switchTab(tab) {
-      if (tab === 'input' && state.user.role === 'KEPALA_UNIT') { showToast('Akses ditolak: Kepala Unit hanya dapat melihat data.', true); return; }
-      if (tab === 'pengaturan' && state.user.role !== 'YAYASAN') { showToast('Akses ditolak: Khusus role Yayasan.', true); return; }
+      const allowed = parseAllowedTabs(state.user);
+      if (!allowed.includes(tab)) {
+        showToast('Akses ditolak: Menu ini tidak diaktifkan untuk akun Anda.', true);
+        return;
+      }
       state.activeTab = tab;
       ['dashboard', 'input', 'riwayat', 'santri', 'pengaturan'].forEach(t => {
         document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
@@ -1887,21 +1934,18 @@
       document.getElementById('mobile-user-role').textContent = state.user.label;
 
       const isReadOnly = state.user.role === 'KEPALA_UNIT';
-      const isYayasan = state.user.role === 'YAYASAN';
+      const allowedTabs = parseAllowedTabs(state.user);
       document.getElementById('readonly-banner').classList.toggle('hidden', !isReadOnly);
       document.getElementById('readonly-banner').classList.toggle('flex', isReadOnly);
-      document.getElementById('nav-input-desktop').classList.toggle('hidden', isReadOnly);
-      document.getElementById('nav-input-mobile').classList.toggle('hidden', isReadOnly);
-      document.getElementById('nav-pengaturan-desktop').classList.toggle('hidden', !isYayasan);
-      document.getElementById('nav-pengaturan-mobile').classList.toggle('hidden', !isYayasan);
-      const navInTab = document.getElementById('nav-input-tablet');
-      if (navInTab) navInTab.classList.toggle('hidden', isReadOnly);
-      const navSetTab = document.getElementById('nav-pengaturan-tablet');
-      if (navSetTab) navSetTab.classList.toggle('hidden', !isYayasan);
+      document.querySelectorAll('.tab-btn, .tablet-tab-btn, .mobile-nav-btn').forEach(btn => {
+        const t = btn.dataset.tab;
+        if (!t) return;
+        btn.classList.toggle('hidden', !allowedTabs.includes(t));
+      });
       document.getElementById('sync-status-badge').textContent = state.gasUrl ? 'Terhubung ke Google Apps Script' : 'Mode Data Lokal (Excel Riil)';
 
       populateFormSelects();
-      switchTab('dashboard');
+      switchTab(allowedTabs[0] || 'dashboard');
       if (typeof lucide !== 'undefined') lucide.createIcons();
       showToast(`Selamat datang, ${state.user.nama}!`);
     }
@@ -2054,7 +2098,7 @@
                 state.auditLog = j.data.audit_log.map(x => ({ waktu: x.WAKTU, user: `${x.USERNAME} (${x.ROLE})`, aksi: x.AKSI, detail: x.DETAIL })).reverse();
               }
               if (Array.isArray(j.data.users) && j.data.users.length) {
-                state.users = j.data.users.map(x => ({ userId: x.userId, username: x.username, password: '', nama: x.nama, role: x.role, status: x.status }));
+                state.users = j.data.users.map(x => ({ userId: x.userId, username: x.username, password: '', nama: x.nama, role: x.role, hakAkses: x.hakAkses || '', status: x.status }));
               }
             }
             persistLocalData();
@@ -2349,6 +2393,7 @@
         document.getElementById('um-pass-hint').textContent = '(wajib, minimal 4 karakter)';
         document.getElementById('um-role').value = 'BENDAHARA';
         document.getElementById('um-status').value = 'Aktif';
+        setReadOnlyPermsUI(['dashboard', 'riwayat', 'santri']);
       } else {
         const target = state.users.find(x => x.username === usernameToEdit);
         if (!target) return;
@@ -2362,7 +2407,9 @@
         document.getElementById('um-pass-hint').textContent = '(kosongkan jika tidak ingin ubah password)';
         document.getElementById('um-role').value = target.role;
         document.getElementById('um-status').value = target.status || 'Aktif';
+        setReadOnlyPermsUI(parseAllowedTabs({ role: 'KEPALA_UNIT', hakAkses: target.hakAkses }));
       }
+      syncReadOnlyPermsVisibility();
       document.getElementById('user-modal').classList.remove('hidden');
       document.getElementById('user-modal').classList.add('flex');
     }
@@ -2372,6 +2419,28 @@
       document.getElementById('user-modal').classList.remove('flex');
     }
 
+    function setReadOnlyPermsUI(tabs) {
+      document.getElementById('um-perm-dashboard').checked = tabs.includes('dashboard');
+      document.getElementById('um-perm-riwayat').checked = tabs.includes('riwayat');
+      document.getElementById('um-perm-santri').checked = tabs.includes('santri');
+    }
+
+    function syncReadOnlyPermsVisibility() {
+      const isRO = document.getElementById('um-role').value === 'KEPALA_UNIT';
+      document.getElementById('um-readonly-perms-wrap').classList.toggle('hidden', !isRO);
+    }
+
+    function getSelectedReadOnlyHakAkses() {
+      const picked = [];
+      if (document.getElementById('um-perm-dashboard').checked) picked.push('DASHBOARD');
+      if (document.getElementById('um-perm-riwayat').checked) picked.push('RIWAYAT');
+      if (document.getElementById('um-perm-santri').checked) picked.push('SANTRI');
+      return picked.length ? ('READ_ONLY:' + picked.join(',')) : '';
+    }
+
+    document.getElementById('um-role').addEventListener('change', syncReadOnlyPermsVisibility);
+    document.getElementById('btn-preset-ro-full').addEventListener('click', () => setReadOnlyPermsUI(['dashboard', 'riwayat', 'santri']));
+    document.getElementById('btn-preset-ro-ringkas').addEventListener('click', () => setReadOnlyPermsUI(['dashboard', 'santri']));
     document.getElementById('btn-open-add-user').addEventListener('click', () => openUserModal('add'));
     document.getElementById('btn-close-user-modal').addEventListener('click', closeUserModal);
     document.getElementById('btn-cancel-user-modal').addEventListener('click', closeUserModal);
@@ -2399,14 +2468,20 @@
       const status = document.getElementById('um-status').value;
 
       if (username.length < 3) { showToast('Username minimal 3 karakter.', true); return; }
+      let hakAkses = role === 'YAYASAN' ? 'FULL_ACCESS' : (role === 'BENDAHARA' ? 'INPUT_ONLY' : getSelectedReadOnlyHakAkses());
+      if (role === 'KEPALA_UNIT' && !hakAkses) {
+        showToast('Pilih minimal 1 menu untuk akun Read-Only.', true);
+        return;
+      }
       if (mode === 'add') {
         if (password.length < 4) { showToast('Password minimal 4 karakter.', true); return; }
         if (state.users.some(x => x.username === username)) { showToast('Username sudah terdaftar.', true); return; }
         const userId = nextId(state.users, 'USR', 3);
-        state.users.push({ userId, username, password, nama, role, status });
-        addLog('TAMBAH_USER', `${userId} | ${username} (${role})`);
+        const syncRes = await syncToAppsScript('add_user', { username, password, nama, role, hakAkses, status });
+        if (state.gasUrl && (!syncRes || !syncRes.ok)) return;
+        state.users.push({ userId, username, password, nama, role, hakAkses, status });
+        addLog('TAMBAH_USER', `${userId} | ${username} (${role}${role === 'KEPALA_UNIT' ? ' - ' + formatReadOnlyMenus({ role, hakAkses }) : ''})`);
         persistLocalData();
-        await syncToAppsScript('add_user', { username, password, nama, role, status });
         closeUserModal();
         renderAudit();
         showToast(`User "${username}" berhasil ditambahkan!`);
@@ -2421,18 +2496,20 @@
           }
         }
         if (password && password.length < 4) { showToast('Password baru minimal 4 karakter.', true); return; }
-        const syncRes = await syncToAppsScript('update_user', { username, password, nama, role, status });
+        const syncRes = await syncToAppsScript('update_user', { username, password, nama, role, hakAkses, status });
         if (state.gasUrl && (!syncRes || !syncRes.ok)) return;
         target.nama = nama;
         target.role = role;
+        target.hakAkses = hakAkses;
         target.status = status;
         if (password) target.password = password;
         if (state.user.username === username) {
           state.user.nama = nama;
+          state.user.hakAkses = hakAkses;
           if (password) state.user.password = password;
           document.getElementById('sidebar-user-name').textContent = nama;
         }
-        addLog('EDIT_USER', `${username} | Role: ${role} | Status: ${status}${password ? ' [Password Diubah]' : ''}`);
+        addLog('EDIT_USER', `${username} | Role: ${role}${role === 'KEPALA_UNIT' ? ' (' + formatReadOnlyMenus({ role, hakAkses }) + ')' : ''} | Status: ${status}${password ? ' [Password Diubah]' : ''}`);
         persistLocalData();
         closeUserModal();
         renderAudit();
@@ -2504,7 +2581,7 @@
           state.auditLog = j.data.audit_log.map(x => ({ waktu: x.WAKTU, user: `${x.USERNAME} (${x.ROLE})`, aksi: x.AKSI, detail: x.DETAIL })).reverse();
         }
         if (Array.isArray(j.data.users) && j.data.users.length) {
-          state.users = j.data.users.map(x => ({ userId: x.userId, username: x.username, password: '', nama: x.nama, role: x.role, status: x.status }));
+          state.users = j.data.users.map(x => ({ userId: x.userId, username: x.username, password: '', nama: x.nama, role: x.role, hakAkses: x.hakAkses || '', status: x.status }));
         }
         persistLocalData();
         renderDashboard();
