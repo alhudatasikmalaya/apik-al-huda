@@ -39,7 +39,7 @@
     #app-view.hidden, #login-view.hidden { display: none !important; }
     @media print {
       body { background: #ffffff !important; }
-      #login-view, #app-view, #toast-box, #delete-modal, #user-modal, #receipt-modal, .no-print { display: none !important; }
+      #login-view, #app-view, #toast-box, #delete-modal, #user-modal, #receipt-modal, #piutang-detail-modal, .no-print { display: none !important; }
       #print-doc-modal { display: block !important; position: static !important; background: #ffffff !important; padding: 0 !important; inset: auto !important; }
       #print-doc-shell { box-shadow: none !important; max-width: 100% !important; border: none !important; padding: 0 !important; margin: 0 !important; }
       #print-doc-content { max-height: none !important; overflow: visible !important; border: none !important; padding: 0 !important; }
@@ -252,6 +252,59 @@
               <h3 class="mb-3 text-sm font-bold text-slate-900">Posisi Piutang &amp; Hak Dana Tertunda</h3>
               <div id="breakdown-piutang" class="space-y-2.5 text-sm"></div>
             </div>
+          </div>
+
+          <!-- DETAILED RECEIVABLES BREAKDOWN PER CLASS (DU VS SPP) -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 md:text-base">Rincian Sisa Piutang Per Kelas (Daftar Ulang vs SPP)</h3>
+                <p id="piutang-spp-period-desc" class="mt-0.5 text-xs text-slate-500">Pemisahan sisa utang Daftar Ulang (DU), SPP berjalan, dan Piutang Lama untuk Kelas 1, 2, 3 &amp; Alumni</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="dashboard-spp-months" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Periode SPP:</label>
+                <select id="dashboard-spp-months" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-emerald-700 focus:bg-white focus:outline-none">
+                  <option value="auto">Otomatis (Bulan Berjalan)</option>
+                  <option value="1">s.d. Juli (1 bln)</option>
+                  <option value="2">s.d. Agustus (2 bln)</option>
+                  <option value="3">s.d. September (3 bln)</option>
+                  <option value="4">s.d. Oktober (4 bln)</option>
+                  <option value="5">s.d. November (5 bln)</option>
+                  <option value="6">s.d. Desember (6 bln)</option>
+                  <option value="7">s.d. Januari (7 bln)</option>
+                  <option value="8">s.d. Februari (8 bln)</option>
+                  <option value="9">s.d. Maret (9 bln)</option>
+                  <option value="10">s.d. April (10 bln)</option>
+                  <option value="11">s.d. Mei (11 bln)</option>
+                  <option value="12">s.d. Juni (12 bln)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 3 MINI KPI TILES: DU vs SPP vs GRAND TOTAL -->
+            <div id="piutang-summary-tiles" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3"></div>
+
+            <!-- PER-CLASS TABLE -->
+            <div class="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full min-w-[680px] text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-4 py-3">Kelas / Kelompok</th>
+                    <th class="px-4 py-3 text-right">Sisa Utang Daftar Ulang</th>
+                    <th class="px-4 py-3 text-right"><span id="th-dashboard-spp-label">Sisa Utang SPP</span></th>
+                    <th class="px-4 py-3 text-right">Subtotal TA Berjalan</th>
+                    <th class="px-4 py-3 text-right">Piutang Lama</th>
+                    <th class="px-4 py-3 text-right">Total Sisa Piutang</th>
+                    <th class="px-4 py-3 text-center">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-dashboard-piutang-kelas" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="tfoot-dashboard-piutang-kelas"></tfoot>
+              </table>
+            </div>
+            <p class="mt-2.5 text-[11px] text-slate-400">
+              * Sisa Utang Daftar Ulang = Akad DU − DU Masuk per santri. Sisa Utang SPP = (Akad SPP × jumlah bulan periode) − SPP Masuk per santri (kelebihan bayar bulan depan tidak mengurangi tunggakan santri lain). Klik <strong>Rincian</strong> untuk melihat daftar santri per kelas.
+            </p>
           </div>
         </div>
 
@@ -778,6 +831,32 @@
     </div>
   </div>
 
+  <!-- MODAL RINCIAN SISA PIUTANG PER KELAS / ALUMNI -->
+  <div id="piutang-detail-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="w-full max-w-4xl rounded-2xl bg-white p-5 shadow-2xl">
+      <div class="mb-3 flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <h3 id="piutang-detail-title" class="text-base font-extrabold text-slate-900">Rincian Sisa Piutang</h3>
+          <p id="piutang-detail-sub" class="mt-0.5 text-xs text-slate-500"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+            <input id="piutang-detail-only-unpaid" type="checkbox" checked class="h-3.5 w-3.5 rounded border-slate-300 text-emerald-800">
+            <span>Belum Lunas Saja</span>
+          </label>
+          <button type="button" id="btn-close-piutang-detail" class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Tutup</button>
+        </div>
+      </div>
+      <div id="piutang-detail-summary" class="mb-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+      <div class="max-h-[58vh] overflow-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left text-xs">
+          <thead id="thead-piutang-detail" class="sticky top-0 border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500"></thead>
+          <tbody id="tbody-piutang-detail" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <!-- PRINT MODAL: RESI / KWITANSI TRANSAKSI & TAGIHAN SANTRI -->
   <div id="print-doc-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
     <div id="print-doc-shell" class="w-full max-w-2xl rounded-2xl bg-white p-5 shadow-2xl">
@@ -941,6 +1020,516 @@
       return { cair, target, sisa, pct };
     }
 
+    const SPP_MONTH_NAMES = ['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni'];
+
+    function normalizeKelasLabel(k) {
+      const s = String(k || '').trim();
+      const m = s.match(/^(?:kelas|kls)?\s*([123])$/i);
+      if (m) return `Kelas ${m[1]}`;
+      return s || 'Lainnya';
+    }
+
+    function getDefaultSppMonthCount() {
+      const m = String(state.tahunAjaran || '').match(/(\d{4})/);
+      const startYear = m ? Number(m[1]) : 2026;
+      const now = new Date();
+      const diff = ((now.getFullYear() - startYear) * 12 + (now.getMonth() + 1)) - 6;
+      const minMonth = startYear === 2026 ? 5 : 1;
+      return Math.max(minMonth, Math.min(12, diff));
+    }
+
+    function getSelectedSppMonthCount() {
+      const sel = document.getElementById('dashboard-spp-months');
+      if (sel && sel.value && sel.value !== 'auto') {
+        const parsed = parseInt(sel.value, 10);
+        if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 12) return parsed;
+      }
+      return getDefaultSppMonthCount();
+    }
+
+    function computePiutangBreakdown(monthCount) {
+      const sppPaidMap = {};
+      const duPaidMap = {};
+      (state.data.spp || []).forEach(x => {
+        const key = String(x.nama || '').trim().toLowerCase();
+        if (key) sppPaidMap[key] = (sppPaidMap[key] || 0) + Number(x.nominal || 0);
+      });
+      (state.data.du || []).forEach(x => {
+        const key = String(x.nama || '').trim().toLowerCase();
+        if (key) duPaidMap[key] = (duPaidMap[key] || 0) + Number(x.nominal || 0);
+      });
+
+      const piutangLamaByName = {};
+      (state.data.piutang_lama || []).forEach(p => {
+        const key = String(p.nama || '').trim().toLowerCase();
+        const sisa = Math.max(0, Number(p.piutang_awal || 0) - Number(p.sudah_bayar || 0));
+        if (key) piutangLamaByName[key] = (piutangLamaByName[key] || 0) + sisa;
+      });
+
+      const classOrder = ['Kelas 1', 'Kelas 2', 'Kelas 3'];
+      const classMap = {};
+      const ensureClass = (k) => {
+        if (!classMap[k]) {
+          classMap[k] = {
+            kelas: k,
+            santriCount: 0,
+            akadDu: 0,
+            duMasuk: 0,
+            duCappedMasuk: 0,
+            sisaDu: 0,
+            tunggakDuCount: 0,
+            kewajibanSpp: 0,
+            sppMasuk: 0,
+            sppCappedMasuk: 0,
+            sisaSpp: 0,
+            tunggakSppCount: 0,
+            subtotalTa: 0,
+            piutangLamaSisa: 0,
+            piutangLamaUnpaidCount: 0,
+            totalSisa: 0,
+            pctDu: 100,
+            pctSpp: 100,
+            santriList: []
+          };
+        }
+        return classMap[k];
+      };
+      classOrder.forEach(ensureClass);
+
+      const activeSantri = (state.data.santri || []).filter(s => !s.status || String(s.status).trim().toLowerCase() === 'aktif');
+      activeSantri.forEach(s => {
+        const k = normalizeKelasLabel(s.kelas);
+        if (!classOrder.includes(k)) classOrder.push(k);
+        const bucket = ensureClass(k);
+        const key = String(s.nama || '').trim().toLowerCase();
+        const akadDu = Number(s.akad_du || 0);
+        const duMasuk = duPaidMap[key] || 0;
+        const sisaDu = Math.max(0, akadDu - duMasuk);
+
+        const akadSpp = Number(s.akad_spp || 0);
+        const kewajibanSpp = akadSpp * monthCount;
+        const sppMasuk = sppPaidMap[key] || 0;
+        const sisaSpp = Math.max(0, kewajibanSpp - sppMasuk);
+
+        const piutangLamaSantri = piutangLamaByName[key] || 0;
+        const totalSantri = sisaDu + sisaSpp + piutangLamaSantri;
+
+        bucket.santriCount += 1;
+        bucket.akadDu += akadDu;
+        bucket.duMasuk += duMasuk;
+        bucket.duCappedMasuk += Math.min(akadDu, duMasuk);
+        bucket.sisaDu += sisaDu;
+        if (sisaDu > 0) bucket.tunggakDuCount += 1;
+
+        bucket.kewajibanSpp += kewajibanSpp;
+        bucket.sppMasuk += sppMasuk;
+        bucket.sppCappedMasuk += Math.min(kewajibanSpp, sppMasuk);
+        bucket.sisaSpp += sisaSpp;
+        if (sisaSpp > 0) bucket.tunggakSppCount += 1;
+
+        bucket.santriList.push({
+          nama: s.nama,
+          kelas: k,
+          asal: s.asal || '-',
+          akadDu,
+          duMasuk,
+          sisaDu,
+          akadSpp,
+          kewajibanSpp,
+          sppMasuk,
+          sisaSpp,
+          piutangLamaSisa: piutangLamaSantri,
+          totalSisa: totalSantri
+        });
+      });
+
+      const alumni = {
+        count: 0,
+        unpaidCount: 0,
+        awal: 0,
+        bayar: 0,
+        sisa: 0,
+        items: []
+      };
+
+      (state.data.piutang_lama || []).forEach(p => {
+        const awal = Number(p.piutang_awal || 0);
+        const bayar = Number(p.sudah_bayar || 0);
+        const diff = awal - bayar;
+        const sisa = Math.max(0, diff);
+        const kelNorm = normalizeKelasLabel(p.kelompok);
+        if (classMap[kelNorm]) {
+          classMap[kelNorm].piutangLamaSisa += sisa;
+          if (sisa > 0) classMap[kelNorm].piutangLamaUnpaidCount += 1;
+        } else {
+          alumni.count += 1;
+          alumni.awal += awal;
+          alumni.bayar += bayar;
+          alumni.sisa += sisa;
+          if (sisa > 0) alumni.unpaidCount += 1;
+          alumni.items.push({
+            id: p.id || '-',
+            nama: p.nama,
+            angkatan: p.angkatan || '-',
+            kelompok: p.kelompok || 'Alumni',
+            awal,
+            bayar,
+            sisa,
+            status: diff < 0 ? 'Lebih Bayar' : (sisa <= 0 ? 'Lunas' : 'Belum Lunas')
+          });
+        }
+      });
+
+      alumni.items.sort((a, b) => (b.sisa - a.sisa) || String(a.nama).localeCompare(String(b.nama)));
+
+      const aktif = {
+        santriCount: 0,
+        akadDu: 0,
+        duMasuk: 0,
+        duCappedMasuk: 0,
+        sisaDu: 0,
+        tunggakDuCount: 0,
+        kewajibanSpp: 0,
+        sppMasuk: 0,
+        sppCappedMasuk: 0,
+        sisaSpp: 0,
+        tunggakSppCount: 0,
+        subtotalTa: 0,
+        piutangLamaSisa: 0,
+        piutangLamaUnpaidCount: 0,
+        totalSisa: 0,
+        pctDu: 100,
+        pctSpp: 100
+      };
+
+      const classes = classOrder.map(k => {
+        const c = classMap[k];
+        c.subtotalTa = c.sisaDu + c.sisaSpp;
+        c.totalSisa = c.subtotalTa + c.piutangLamaSisa;
+        c.pctDu = c.akadDu > 0 ? Math.min(100, Math.round((c.duCappedMasuk / c.akadDu) * 100)) : 100;
+        c.pctSpp = c.kewajibanSpp > 0 ? Math.min(100, Math.round((c.sppCappedMasuk / c.kewajibanSpp) * 100)) : 100;
+        c.santriList.sort((a, b) => (b.totalSisa - a.totalSisa) || String(a.nama).localeCompare(String(b.nama)));
+
+        aktif.santriCount += c.santriCount;
+        aktif.akadDu += c.akadDu;
+        aktif.duMasuk += c.duMasuk;
+        aktif.duCappedMasuk += c.duCappedMasuk;
+        aktif.sisaDu += c.sisaDu;
+        aktif.tunggakDuCount += c.tunggakDuCount;
+        aktif.kewajibanSpp += c.kewajibanSpp;
+        aktif.sppMasuk += c.sppMasuk;
+        aktif.sppCappedMasuk += c.sppCappedMasuk;
+        aktif.sisaSpp += c.sisaSpp;
+        aktif.tunggakSppCount += c.tunggakSppCount;
+        aktif.subtotalTa += c.subtotalTa;
+        aktif.piutangLamaSisa += c.piutangLamaSisa;
+        aktif.piutangLamaUnpaidCount += c.piutangLamaUnpaidCount;
+        aktif.totalSisa += c.totalSisa;
+        return c;
+      });
+
+      aktif.pctDu = aktif.akadDu > 0 ? Math.min(100, Math.round((aktif.duCappedMasuk / aktif.akadDu) * 100)) : 100;
+      aktif.pctSpp = aktif.kewajibanSpp > 0 ? Math.min(100, Math.round((aktif.sppCappedMasuk / aktif.kewajibanSpp) * 100)) : 100;
+
+      const grand = {
+        sisaDu: aktif.sisaDu,
+        sisaSpp: aktif.sisaSpp,
+        subtotalTa: aktif.subtotalTa,
+        piutangLamaSisa: aktif.piutangLamaSisa + alumni.sisa,
+        piutangLamaUnpaidCount: aktif.piutangLamaUnpaidCount + alumni.unpaidCount,
+        totalSisa: aktif.totalSisa + alumni.sisa
+      };
+
+      const endMonthName = SPP_MONTH_NAMES[monthCount - 1] || 'Desember';
+      return { monthCount, endMonthName, classes, aktif, alumni, grand };
+    }
+
+    function renderDashboardPiutangPerKelas(pb) {
+      const autoMonthCount = getDefaultSppMonthCount();
+      const autoMonthName = SPP_MONTH_NAMES[autoMonthCount - 1] || 'Desember';
+      const autoOpt = document.querySelector('#dashboard-spp-months option[value="auto"]');
+      if (autoOpt) autoOpt.textContent = `Otomatis (s.d. ${autoMonthName} • ${autoMonthCount} bln)`;
+
+      const descEl = document.getElementById('piutang-spp-period-desc');
+      if (descEl) {
+        descEl.textContent = `TA ${state.tahunAjaran} • Kewajiban SPP dihitung ${pb.monthCount} bulan (Juli–${pb.endMonthName}) • Pemisahan Daftar Ulang (DU), SPP & Piutang Lama`;
+      }
+
+      const thSpp = document.getElementById('th-dashboard-spp-label');
+      if (thSpp) thSpp.textContent = `Sisa Utang SPP (${pb.monthCount} Bln)`;
+
+      const tilesEl = document.getElementById('piutang-summary-tiles');
+      if (tilesEl) {
+        tilesEl.innerHTML = `
+          <div class="rounded-xl border border-teal-200/80 bg-teal-50/50 p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800">Utang Daftar Ulang (DU)</span>
+              <span class="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-800">${pb.aktif.pctDu}% Lunas</span>
+            </div>
+            <div class="num mt-1.5 text-xl font-extrabold text-teal-950">${rp(pb.aktif.sisaDu)}</div>
+            <div class="mt-1 text-[11px] text-teal-800/80">${pb.aktif.tunggakDuCount} dari ${pb.aktif.santriCount} santri aktif belum lunas DU</div>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-teal-100">
+              <div class="h-full rounded-full bg-teal-700" style="width: ${pb.aktif.pctDu}%"></div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-rose-200/80 bg-rose-50/50 p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-800">Utang SPP (${pb.monthCount} Bln)</span>
+              <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800">${pb.aktif.pctSpp}% Terbayar</span>
+            </div>
+            <div class="num mt-1.5 text-xl font-extrabold text-rose-900">${rp(pb.aktif.sisaSpp)}</div>
+            <div class="mt-1 text-[11px] text-rose-800/80">${pb.aktif.tunggakSppCount} dari ${pb.aktif.santriCount} santri menunggak SPP s.d. ${esc(pb.endMonthName)}</div>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-rose-100">
+              <div class="h-full rounded-full bg-rose-600" style="width: ${pb.aktif.pctSpp}%"></div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Total Piutang Keseluruhan</span>
+              <span class="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-700">Aktif + Lama</span>
+            </div>
+            <div class="num mt-1.5 text-xl font-extrabold text-slate-900">${rp(pb.grand.totalSisa)}</div>
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-600">
+              <span>TA Berjalan: <strong class="num text-slate-900">${rp(pb.aktif.subtotalTa)}</strong></span>
+              <span class="text-slate-300">•</span>
+              <span>Piutang Lama: <strong class="num text-red-700">${rp(pb.grand.piutangLamaSisa)}</strong></span>
+            </div>
+            <div class="mt-2 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+              ${pb.grand.totalSisa > 0 ? `
+                <div class="h-full bg-teal-700" style="width: ${Math.round((pb.grand.sisaDu / pb.grand.totalSisa) * 100)}%" title="Daftar Ulang"></div>
+                <div class="h-full bg-rose-600" style="width: ${Math.round((pb.grand.sisaSpp / pb.grand.totalSisa) * 100)}%" title="SPP"></div>
+                <div class="h-full bg-amber-500" style="width: ${Math.max(0, 100 - Math.round((pb.grand.sisaDu / pb.grand.totalSisa) * 100) - Math.round((pb.grand.sisaSpp / pb.grand.totalSisa) * 100))}%" title="Piutang Lama"></div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const tbody = document.getElementById('tbody-dashboard-piutang-kelas');
+      const tfoot = document.getElementById('tfoot-dashboard-piutang-kelas');
+      if (!tbody || !tfoot) return;
+
+      const classRowsHtml = pb.classes.map(c => {
+        const duShare = c.subtotalTa > 0 ? Math.round((c.sisaDu / c.subtotalTa) * 100) : 0;
+        const sppShare = c.subtotalTa > 0 ? (100 - duShare) : 0;
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-900">${esc(c.kelas)}</span>
+                <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">${c.santriCount} santri</span>
+              </div>
+              ${c.subtotalTa > 0 ? `
+                <div class="mt-1.5 flex items-center gap-2">
+                  <div class="flex h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
+                    <div class="h-full bg-teal-700" style="width: ${duShare}%"></div>
+                    <div class="h-full bg-rose-600" style="width: ${sppShare}%"></div>
+                  </div>
+                  <span class="text-[10px] text-slate-400">DU ${duShare}% • SPP ${sppShare}%</span>
+                </div>
+              ` : `<div class="mt-1 text-[10px] font-semibold text-emerald-700">Lunas TA Berjalan</div>`}
+            </td>
+            <td class="px-4 py-3 text-right align-top">
+              <div class="num whitespace-nowrap font-bold ${c.sisaDu > 0 ? 'text-teal-900' : 'text-emerald-700'}">${rp(c.sisaDu)}</div>
+              <div class="mt-0.5 text-[10px] text-slate-500">${c.tunggakDuCount > 0 ? `${c.tunggakDuCount} santri blm lunas` : 'Lunas semua'} (${c.pctDu}%)</div>
+            </td>
+            <td class="px-4 py-3 text-right align-top">
+              <div class="num whitespace-nowrap font-bold ${c.sisaSpp > 0 ? 'text-rose-700' : 'text-emerald-700'}">${rp(c.sisaSpp)}</div>
+              <div class="mt-0.5 text-[10px] text-slate-500">${c.tunggakSppCount > 0 ? `${c.tunggakSppCount} santri menunggak` : 'Lunas semua'} (${c.pctSpp}%)</div>
+            </td>
+            <td class="px-4 py-3 text-right align-top">
+              <div class="num whitespace-nowrap font-bold text-slate-900">${rp(c.subtotalTa)}</div>
+              <div class="mt-0.5 text-[10px] text-slate-400">DU + SPP</div>
+            </td>
+            <td class="px-4 py-3 text-right align-top">
+              <div class="num whitespace-nowrap font-semibold ${c.piutangLamaSisa > 0 ? 'text-amber-800' : 'text-slate-400'}">${rp(c.piutangLamaSisa)}</div>
+              <div class="mt-0.5 text-[10px] text-slate-400">${c.piutangLamaUnpaidCount > 0 ? `${c.piutangLamaUnpaidCount} santri` : 'Tidak ada'}</div>
+            </td>
+            <td class="px-4 py-3 text-right align-top">
+              <div class="num whitespace-nowrap font-extrabold ${c.totalSisa > 0 ? 'text-red-800' : 'text-emerald-700'}">${rp(c.totalSisa)}</div>
+            </td>
+            <td class="px-4 py-3 text-center align-middle">
+              <button type="button" data-piutang-group="${esc(c.kelas)}" class="open-piutang-detail-btn rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-900 hover:bg-emerald-100">Rincian</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const subtotalRowHtml = `
+        <tr class="border-t-2 border-slate-200 bg-slate-50/90">
+          <td class="px-4 py-2.5 font-extrabold text-slate-800">Subtotal Santri Aktif (Kelas 1–3) <span class="ml-1 font-semibold text-slate-500">(${pb.aktif.santriCount})</span></td>
+          <td class="num whitespace-nowrap px-4 py-2.5 text-right font-extrabold text-teal-900">${rp(pb.aktif.sisaDu)}<div class="text-[10px] font-normal text-slate-500">${pb.aktif.tunggakDuCount} santri</div></td>
+          <td class="num whitespace-nowrap px-4 py-2.5 text-right font-extrabold text-rose-800">${rp(pb.aktif.sisaSpp)}<div class="text-[10px] font-normal text-slate-500">${pb.aktif.tunggakSppCount} santri</div></td>
+          <td class="num whitespace-nowrap px-4 py-2.5 text-right font-extrabold text-slate-900">${rp(pb.aktif.subtotalTa)}</td>
+          <td class="num whitespace-nowrap px-4 py-2.5 text-right font-bold text-amber-800">${rp(pb.aktif.piutangLamaSisa)}<div class="text-[10px] font-normal text-slate-500">${pb.aktif.piutangLamaUnpaidCount} santri</div></td>
+          <td class="num whitespace-nowrap px-4 py-2.5 text-right font-extrabold text-red-800">${rp(pb.aktif.totalSisa)}</td>
+          <td class="px-4 py-2.5 text-center text-[10px] text-slate-400">—</td>
+        </tr>
+      `;
+
+      const alumniRowHtml = `
+        <tr class="bg-amber-50/30 hover:bg-amber-50/60">
+          <td class="px-4 py-3">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-800">Alumni (Piutang Lama)</span>
+              <span class="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">${pb.alumni.unpaidCount} blm lunas</span>
+            </div>
+            <div class="mt-0.5 text-[10px] text-slate-500">Tunggakan santri lulus (${pb.alumni.count} catatan)</div>
+          </td>
+          <td class="px-4 py-3 text-right text-slate-400">—</td>
+          <td class="px-4 py-3 text-right text-slate-400">—</td>
+          <td class="px-4 py-3 text-right text-slate-400">—</td>
+          <td class="px-4 py-3 text-right">
+            <div class="num whitespace-nowrap font-bold text-red-700">${rp(pb.alumni.sisa)}</div>
+            <div class="mt-0.5 text-[10px] text-slate-500">${pb.alumni.unpaidCount} alumni</div>
+          </td>
+          <td class="px-4 py-3 text-right">
+            <div class="num whitespace-nowrap font-extrabold text-red-800">${rp(pb.alumni.sisa)}</div>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <button type="button" data-piutang-group="Alumni" class="open-piutang-detail-btn rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100">Rincian</button>
+          </td>
+        </tr>
+      `;
+
+      tbody.innerHTML = classRowsHtml + subtotalRowHtml + alumniRowHtml;
+
+      tfoot.innerHTML = `
+        <tr class="bg-emerald-950 text-white">
+          <td class="px-4 py-3 font-extrabold uppercase tracking-wide">Total Keseluruhan Sisa Piutang</td>
+          <td class="num whitespace-nowrap px-4 py-3 text-right font-extrabold">${rp(pb.grand.sisaDu)}</td>
+          <td class="num whitespace-nowrap px-4 py-3 text-right font-extrabold">${rp(pb.grand.sisaSpp)}</td>
+          <td class="num whitespace-nowrap px-4 py-3 text-right font-extrabold">${rp(pb.grand.subtotalTa)}</td>
+          <td class="num whitespace-nowrap px-4 py-3 text-right font-extrabold">${rp(pb.grand.piutangLamaSisa)}</td>
+          <td class="num whitespace-nowrap px-4 py-3 text-right text-sm font-extrabold text-amber-300">${rp(pb.grand.totalSisa)}</td>
+          <td class="px-4 py-3 text-center text-[10px] text-emerald-200">100%</td>
+        </tr>
+      `;
+    }
+
+    let activePiutangDetailGroup = null;
+
+    function openPiutangDetailModal(groupName) {
+      activePiutangDetailGroup = groupName;
+      const monthCount = getSelectedSppMonthCount();
+      const pb = computePiutangBreakdown(monthCount);
+      const onlyUnpaidEl = document.getElementById('piutang-detail-only-unpaid');
+      const onlyUnpaid = onlyUnpaidEl ? onlyUnpaidEl.checked : true;
+
+      const titleEl = document.getElementById('piutang-detail-title');
+      const subEl = document.getElementById('piutang-detail-sub');
+      const summaryEl = document.getElementById('piutang-detail-summary');
+      const theadEl = document.getElementById('thead-piutang-detail');
+      const tbodyEl = document.getElementById('tbody-piutang-detail');
+
+      if (groupName === 'Alumni') {
+        titleEl.textContent = 'Rincian Sisa Piutang Lama — Alumni';
+        subEl.textContent = `${pb.alumni.unpaidCount} belum lunas dari ${pb.alumni.count} catatan alumni`;
+        summaryEl.innerHTML = `
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Total Catatan</div>
+            <div class="num mt-0.5 text-sm font-extrabold text-slate-900">${pb.alumni.count} Alumni</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Piutang Awal</div>
+            <div class="num mt-0.5 text-sm font-extrabold text-slate-900">${rp(pb.alumni.awal)}</div>
+          </div>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+            <div class="text-[10px] font-bold uppercase text-emerald-800">Sudah Terbayar</div>
+            <div class="num mt-0.5 text-sm font-extrabold text-emerald-900">${rp(pb.alumni.bayar)}</div>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
+            <div class="text-[10px] font-bold uppercase text-rose-800">Sisa Piutang Alumni</div>
+            <div class="num mt-0.5 text-sm font-extrabold text-rose-900">${rp(pb.alumni.sisa)}</div>
+          </div>
+        `;
+        theadEl.innerHTML = `
+          <tr>
+            <th class="px-3.5 py-2.5">Nama Alumni</th>
+            <th class="px-3.5 py-2.5">Angkatan</th>
+            <th class="px-3.5 py-2.5 text-right">Piutang Awal</th>
+            <th class="px-3.5 py-2.5 text-right">Terbayar</th>
+            <th class="px-3.5 py-2.5 text-right">Sisa Piutang</th>
+            <th class="px-3.5 py-2.5 text-center">Status</th>
+          </tr>
+        `;
+        const rows = pb.alumni.items.filter(x => !onlyUnpaid || x.sisa > 0);
+        tbodyEl.innerHTML = rows.length ? rows.map(x => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3.5 py-2.5 font-semibold text-slate-800">${esc(x.nama)}</td>
+            <td class="whitespace-nowrap px-3.5 py-2.5 text-slate-500">Angk. ${esc(x.angkatan)}</td>
+            <td class="num whitespace-nowrap px-3.5 py-2.5 text-right text-slate-600">${rp(x.awal)}</td>
+            <td class="num whitespace-nowrap px-3.5 py-2.5 text-right font-semibold text-emerald-800">${rp(x.bayar)}</td>
+            <td class="num whitespace-nowrap px-3.5 py-2.5 text-right font-bold ${x.sisa > 0 ? 'text-red-700' : 'text-emerald-700'}">${rp(x.sisa)}</td>
+            <td class="whitespace-nowrap px-3.5 py-2.5 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${x.sisa > 0 ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">${esc(x.status)}</span></td>
+          </tr>
+        `).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Tidak ada tunggakan alumni yang tersisa.</td></tr>`;
+      } else {
+        const cls = pb.classes.find(c => c.kelas === groupName);
+        if (!cls) return;
+        titleEl.textContent = `Rincian Sisa Piutang — ${cls.kelas}`;
+        subEl.textContent = `${cls.santriCount} santri aktif • Kewajiban SPP dihitung ${pb.monthCount} bulan (Juli–${pb.endMonthName} TA ${state.tahunAjaran})`;
+        summaryEl.innerHTML = `
+          <div class="rounded-xl border border-teal-200 bg-teal-50/60 p-3">
+            <div class="text-[10px] font-bold uppercase text-teal-800">Sisa Utang DU</div>
+            <div class="num mt-0.5 text-sm font-extrabold text-teal-950">${rp(cls.sisaDu)}</div>
+            <div class="text-[10px] text-teal-700">${cls.tunggakDuCount} santri belum lunas</div>
+          </div>
+          <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
+            <div class="text-[10px] font-bold uppercase text-rose-800">Sisa Utang SPP (${pb.monthCount} Bln)</div>
+            <div class="num mt-0.5 text-sm font-extrabold text-rose-900">${rp(cls.sisaSpp)}</div>
+            <div class="text-[10px] text-rose-700">${cls.tunggakSppCount} santri menunggak</div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+            <div class="text-[10px] font-bold uppercase text-amber-800">Piutang Lama</div>
+            <div class="num mt-0.5 text-sm font-extrabold text-amber-900">${rp(cls.piutangLamaSisa)}</div>
+            <div class="text-[10px] text-amber-700">${cls.piutangLamaUnpaidCount} santri</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="text-[10px] font-bold uppercase text-slate-600">Total Piutang ${esc(cls.kelas)}</div>
+            <div class="num mt-0.5 text-sm font-extrabold text-red-800">${rp(cls.totalSisa)}</div>
+            <div class="text-[10px] text-slate-500">TA Berjalan: ${rp(cls.subtotalTa)}</div>
+          </div>
+        `;
+        theadEl.innerHTML = `
+          <tr>
+            <th class="px-3.5 py-2.5">Nama Santri</th>
+            <th class="whitespace-nowrap px-3.5 py-2.5 text-right">Sisa Utang DU</th>
+            <th class="whitespace-nowrap px-3.5 py-2.5 text-right">Sisa Utang SPP (${pb.monthCount} Bln)</th>
+            <th class="whitespace-nowrap px-3.5 py-2.5 text-right">Piutang Lama</th>
+            <th class="whitespace-nowrap px-3.5 py-2.5 text-right">Total Sisa</th>
+            <th class="px-3.5 py-2.5 text-center">Tagihan</th>
+          </tr>
+        `;
+        const rows = cls.santriList.filter(s => !onlyUnpaid || s.totalSisa > 0);
+        tbodyEl.innerHTML = rows.length ? rows.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3.5 py-2.5">
+              <div class="font-semibold text-slate-800">${esc(s.nama)}</div>
+              <div class="text-[10px] text-slate-400">Akad SPP ${rp(s.akadSpp)}/bln • Akad DU ${rp(s.akadDu)}</div>
+            </td>
+            <td class="px-3.5 py-2.5 text-right align-top">
+              <div class="num whitespace-nowrap font-bold ${s.sisaDu > 0 ? 'text-teal-900' : 'text-emerald-700'}">${s.sisaDu > 0 ? rp(s.sisaDu) : 'Lunas'}</div>
+              <div class="whitespace-nowrap text-[10px] text-slate-400">Bayar ${rp(s.duMasuk)}</div>
+            </td>
+            <td class="px-3.5 py-2.5 text-right align-top">
+              <div class="num whitespace-nowrap font-bold ${s.sisaSpp > 0 ? 'text-rose-700' : 'text-emerald-700'}">${s.sisaSpp > 0 ? rp(s.sisaSpp) : 'Lunas'}</div>
+              <div class="whitespace-nowrap text-[10px] text-slate-400">Bayar ${rp(s.sppMasuk)} / ${rp(s.kewajibanSpp)}</div>
+            </td>
+            <td class="num whitespace-nowrap px-3.5 py-2.5 text-right align-top font-semibold ${s.piutangLamaSisa > 0 ? 'text-amber-800' : 'text-slate-400'}">${s.piutangLamaSisa > 0 ? rp(s.piutangLamaSisa) : '—'}</td>
+            <td class="num whitespace-nowrap px-3.5 py-2.5 text-right align-top font-extrabold ${s.totalSisa > 0 ? 'text-red-800' : 'text-emerald-700'}">${s.totalSisa > 0 ? rp(s.totalSisa) : 'Lunas'}</td>
+            <td class="px-3.5 py-2.5 text-center align-middle">
+              <button type="button" data-bill-santri="${esc(s.nama)}" class="bill-santri-btn rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-900 hover:bg-emerald-100">Cetak</button>
+            </td>
+          </tr>
+        `).join('') : `<tr><td colspan="6" class="px-4 py-6 text-center text-emerald-700 font-semibold">Seluruh santri ${esc(cls.kelas)} sudah lunas untuk periode ini.</td></tr>`;
+      }
+
+      const modal = document.getElementById('piutang-detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
     function formatTanggalTerkini() {
       const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -952,6 +1541,7 @@
       const dateEl = document.getElementById('dashboard-current-date');
       if (dateEl) dateEl.textContent = formatTanggalTerkini();
       const m = computeMetrics();
+      const pb = computePiutangBreakdown(getSelectedSppMonthCount());
       document.getElementById('kpi-saldo').textContent = rp(m.saldoAkhir);
       document.getElementById('kpi-runway').textContent = `Daya tahan ~${m.runwayDays} hari (tanpa pemasukan baru)`;
       document.getElementById('kpi-masuk').textContent = rp(m.totalMasuk);
@@ -983,16 +1573,35 @@
       ];
       document.getElementById('breakdown-inflow').innerHTML = inflowItems.map(([lbl, val]) => {
         const pct = m.totalMasuk > 0 ? ((val / m.totalMasuk) * 100).toFixed(2) : '0.00';
-        return `<div class="flex items-center justify-between border-b border-slate-100 pb-2"><span class="text-slate-600">${lbl}</span><span class="num font-bold text-slate-900">${rp(val)} <span class="text-[11px] font-normal text-slate-400">(${pct}%)</span></span></div>`;
+        return `<div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-2"><span class="text-slate-600">${lbl}</span><span class="num text-right font-bold text-slate-900">${rp(val)} <span class="text-[11px] font-normal text-slate-400">(${pct}%)</span></span></div>`;
       }).join('');
 
+      const kelasCountSummary = pb.classes.map(c => `${c.kelas.replace('Kelas ', 'Kls ')}: ${c.santriCount}`).join(' • ');
       document.getElementById('breakdown-piutang').innerHTML = `
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2"><span class="text-slate-600">Sisa Piutang Lama (Alumni)</span><span class="num font-bold text-red-700">${rp(m.piutangAlumniSisa)}</span></div>
-        <div class="flex items-center justify-between border-b border-slate-100 pb-2"><span class="text-slate-600">Total Sisa Piutang Lama (Semua)</span><span class="num font-bold text-slate-900">${rp(m.piutangSisa)}</span></div>
-        ${(() => { const sa = getSubsidiAwalStatus(); return `<div class="flex items-center justify-between border-b border-slate-100 pb-2"><span class="text-slate-600">Kewajiban Subsidi Awal Tahun Yayasan</span><span class="num font-bold ${sa.sisa <= 0 ? 'text-emerald-700' : 'text-amber-700'}">${sa.sisa <= 0 ? `Lunas 100% (${rp(sa.cair)} cair)` : `${rp(sa.sisa)} (${sa.pct}% cair dari ${rp(sa.target)})`}</span></div>`; })()}
-        <div class="flex items-center justify-between"><span class="text-slate-600">Jumlah Santri Aktif Terdaftar</span><span class="num font-bold text-emerald-800">${state.data.santri.length} Santri</span></div>
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-2">
+          <span class="text-slate-600">Sisa Utang Daftar Ulang (Kls 1–3)</span>
+          <span class="num text-right font-bold text-teal-900">${rp(pb.aktif.sisaDu)} <span class="text-[11px] font-normal text-slate-400">(${pb.aktif.tunggakDuCount} santri)</span></span>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-2">
+          <span class="text-slate-600">Sisa Utang SPP Berjalan (${pb.monthCount} bln)</span>
+          <span class="num text-right font-bold text-rose-700">${rp(pb.aktif.sisaSpp)} <span class="text-[11px] font-normal text-slate-400">(${pb.aktif.tunggakSppCount} santri)</span></span>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-2">
+          <span class="text-slate-600">Sisa Piutang Lama (Alumni)</span>
+          <span class="num text-right font-bold text-red-700">${rp(m.piutangAlumniSisa)} <span class="text-[11px] font-normal text-slate-400">(${pb.alumni.unpaidCount} alumni)</span></span>
+        </div>
+        <div class="flex items-center justify-between gap-3 border-b border-slate-100 pb-2">
+          <span class="text-slate-600">Total Sisa Piutang Lama (Semua)</span>
+          <span class="num text-right font-bold text-slate-900">${rp(m.piutangSisa)}</span>
+        </div>
+        ${(() => { const sa = getSubsidiAwalStatus(); return `<div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-2"><span class="text-slate-600">Kewajiban Subsidi Awal Tahun Yayasan</span><span class="num text-right font-bold ${sa.sisa <= 0 ? 'text-emerald-700' : 'text-amber-700'}">${sa.sisa <= 0 ? `Lunas 100% (${rp(sa.cair)} cair)` : `${rp(sa.sisa)}<span class="block text-[11px] font-normal text-amber-700/80">${sa.pct}% cair dari ${rp(sa.target)}</span>`}</span></div>`; })()}
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-slate-600">Jumlah Santri Aktif Terdaftar</span>
+          <span class="num text-right font-bold text-emerald-800">${pb.aktif.santriCount} Santri <span class="block text-[11px] font-normal text-slate-400">${esc(kelasCountSummary)}</span></span>
+        </div>
       `;
 
+      renderDashboardPiutangPerKelas(pb);
       renderCharts();
     }
 
@@ -2630,6 +3239,56 @@
       a.click();
       showToast('File CSV berhasil diunduh.');
     });
+
+    // EVENT LISTENERS — RINCIAN PIUTANG PER KELAS (DASHBOARD)
+    const sppMonthsSel = document.getElementById('dashboard-spp-months');
+    if (sppMonthsSel) {
+      sppMonthsSel.addEventListener('change', () => {
+        renderDashboard();
+        const modal = document.getElementById('piutang-detail-modal');
+        if (activePiutangDetailGroup && modal && !modal.classList.contains('hidden')) {
+          openPiutangDetailModal(activePiutangDetailGroup);
+        }
+      });
+    }
+
+    const tbodyDashPiutang = document.getElementById('tbody-dashboard-piutang-kelas');
+    if (tbodyDashPiutang) {
+      tbodyDashPiutang.addEventListener('click', (e) => {
+        const btn = e.target.closest('.open-piutang-detail-btn');
+        if (btn && btn.dataset.piutangGroup) openPiutangDetailModal(btn.dataset.piutangGroup);
+      });
+    }
+
+    const closePiutangDetailModal = () => {
+      const modal = document.getElementById('piutang-detail-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      activePiutangDetailGroup = null;
+    };
+    const btnClosePiutangDetail = document.getElementById('btn-close-piutang-detail');
+    if (btnClosePiutangDetail) btnClosePiutangDetail.addEventListener('click', closePiutangDetailModal);
+    const piutangDetailModalEl = document.getElementById('piutang-detail-modal');
+    if (piutangDetailModalEl) {
+      piutangDetailModalEl.addEventListener('click', (e) => {
+        if (e.target === piutangDetailModalEl) closePiutangDetailModal();
+      });
+    }
+    const onlyUnpaidChk = document.getElementById('piutang-detail-only-unpaid');
+    if (onlyUnpaidChk) {
+      onlyUnpaidChk.addEventListener('change', () => {
+        if (activePiutangDetailGroup) openPiutangDetailModal(activePiutangDetailGroup);
+      });
+    }
+    const tbodyPiutangDetail = document.getElementById('tbody-piutang-detail');
+    if (tbodyPiutangDetail) {
+      tbodyPiutangDetail.addEventListener('click', (e) => {
+        const btn = e.target.closest('.bill-santri-btn');
+        if (btn && btn.dataset.billSantri) openSantriBillModal(btn.dataset.billSantri);
+      });
+    }
 
     if (typeof lucide !== 'undefined') lucide.createIcons();
   </script>
